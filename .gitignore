@@ -5,3 +5,6 @@
 *.png
 # Positron assistant stuff
 .posit
+
+ms.tex
+ms_old.tex
