@@ -9,7 +9,7 @@ source("functions.R")
 m <- 3
 K <- 4
 p <- 1
-taus <- c(0.25, 0.50, 0.75, 0.90)
+taus <- c(0.10, 0.25, 0.50, 0.75, 0.90)
 
 
 start_time <- Sys.time()

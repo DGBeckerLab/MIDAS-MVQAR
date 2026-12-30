@@ -221,17 +221,9 @@ simulate_data_from_par <- function(
       numeric(K + 1)
     ))
   }
-  standardize_cols <- function(X_matrix) {
-    col_mean <- colMeans(X_matrix, na.rm = TRUE)
-    col_sd <- apply(X_matrix, 2, sd, na.rm = TRUE)
-    col_sd[col_sd < 1e-8] <- 1
-    scaled <- scale(X_matrix, center = col_mean, scale = col_sd)
-    scaled
-  }
-
-  gscpi_std <- standardize_cols(hf_block(gscpi_hf, n, m, K))
-  ippi_std <- standardize_cols(hf_block(ippi_hf, n, m, K))
-  epi_std <- standardize_cols(hf_block(epi_hf, n, m, K))
+  gscpi_std <- hf_block(gscpi_hf, n, m, K)
+  ippi_std <- hf_block(ippi_hf, n, m, K)
+  epi_std <- hf_block(epi_hf, n, m, K)
 
   j <- 0:K
   w_gscpi1 <- almon_weight_function(j, theta_gscpi1[1], theta_gscpi1[2], K)
@@ -348,15 +340,6 @@ create_midas_blocks <- function(hf_series, n, m, K, prefix) {
 }
 
 
-standardize_block <- function(X_matrix) {
-  col_mean <- colMeans(X_matrix, na.rm = TRUE)
-  col_sd <- apply(X_matrix, 2, sd, na.rm = TRUE)
-  col_sd[col_sd < 1e-8] <- 1
-  hf_block_matrix <- scale(X_matrix, center = col_mean, scale = col_sd)
-  colnames(hf_block_matrix) <- colnames(X_matrix)
-  hf_block_matrix
-}
-
 create_lag_matrix <- function(x, p, var_name) {
   if (p == 0) {
     return(NULL)
@@ -389,10 +372,6 @@ simulate <- function(m = 3, K = 4, p = 1, taus = c(0.25, 0.50, 0.75, 0.90), para
   gscpi_blocks <- create_midas_blocks(gscpi_hf, n, m, K, "gscpi")
   ippi_blocks <- create_midas_blocks(ippi_hf, n, m, K, "ippi")
   epi_blocks <- create_midas_blocks(epi_hf, n, m, K, "epi")
-
-  gscpi_blocks <- standardize_block(gscpi_blocks)
-  ippi_blocks <- standardize_block(ippi_blocks)
-  epi_blocks <- standardize_block(epi_blocks)
 
   # Create true parameter vector
   true_par <- create_true_par_vector(p, param_set = param_set)
@@ -1931,7 +1910,7 @@ plot_actual_vs_fitted <- function(
 
 create_variable_plots <- function(params, model_data_sim_1) {
   colors <- setNames(
-    c("blue", "red", "darkgreen", "purple")[seq_along(taus)],
+    c("blue", "red", "darkgreen", "purple", "orange")[seq_along(taus)],
     paste0("tau_", formatC(sort(taus), digits = 2, format = "f"))
   )
   fitted_values <- list()
